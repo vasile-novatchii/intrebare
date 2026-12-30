@@ -23,23 +23,27 @@ const CONFIG = {
   optionA:  "Cafea și o plimbare",
   optionB:  "Nu",
   sign:     "În sfârșit!",   // the snowman's sign after yes
+  noTip:    "Să mergem la întâlnire atunci 😄😎",   // appears over "Nu" 5 seconds after she first tries it
   yesTitle: "Mulțumesc că ai răspuns DA.\nHai să mergem la prima noastră întâlnire!",
   yesText:  "Mai întâi o cafea, apoi o plimbare lungă.\nDragostea se poate naște și dintr-o singură metaforă.",
 
-  // Her words, floating around as her thoughts until she says yes (the four below too)
+  // Her words, floating around as her stickers until she says yes (the four below too).
+  // The second part is her face on the sticker: happy, love, laugh, wow, wink or meh
   words: [
-    "Multumesc pentru apreciere",
-    "Sper sa-ti mearga bine ziua",
-    "Nu stiu pe cit de bine poti sa ma cunosti tu...",
-    "Imi place ca esti asa grijuliu",
-    "Ziua a trecut binisor",
-    "Mbappe",
-    "Eu is linistita",
-    "As vrea ceva da nu-i posibil",
-    "Ian dai bataie 😂",
-    "Nu pot sa-ti raspund.. nu-mi stiu planurile pe maine",
-    "Vad ca esti hotarit",
-    "Nu sunt dar sper sa fiu"
+    ["Multumesc pentru apreciere", "love"],
+    ["Sper sa-ti mearga bine ziua", "happy"],
+    ["Nu stiu pe cit de bine poti sa ma cunosti tu...", "wink"],
+    ["Imi place ca esti asa grijuliu", "love"],
+    ["Ziua a trecut binisor", "happy"],
+    ["Mbappe", "wow"],
+    ["Eu is linistita", "happy"],
+    ["As vrea ceva da nu-i posibil", "meh"],
+    ["Ian dai bataie 😂", "laugh"],
+    ["Nu pot sa-ti raspund.. nu-mi stiu planurile pe maine", "meh"],
+    ["Vad ca esti hotarit", "wink"],
+    ["Nu sunt dar sper sa fiu", "happy"],
+    ["Scurt, clar și cuprinzător", "wink"],
+    ["Fara lapsa", "laugh"]
   ],
   // Her words that the girl in the picture also says at the right moment
   wordsOpen: "De unde asa presimtire?",         // envelope
@@ -87,7 +91,14 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
 #a svg{width:92px;flex:none}
 #a.hot{transform:scale(1.05) rotate(-1.2deg);box-shadow:0 6px 0 var(--rose),0 0 0 6px var(--lamp),0 16px 30px #4a0f2c73}
 #a.pressed{transform:translateY(5px);box-shadow:0 1px 0 var(--rose),0 0 0 6px var(--lamp)}
-#b{width:100%;max-width:400px;min-height:64px;padding:8px 26px;background:var(--plum);color:var(--snow);border-radius:6px 20px 20px 20px;font-size:clamp(1.15rem,5.2vw,1.45rem)}
+.no{position:relative;width:100%;max-width:400px}
+#b{display:block;width:100%;min-height:64px;padding:8px 26px;background:var(--plum);color:var(--snow);border-radius:6px 20px 20px 20px;font-size:clamp(1.15rem,5.2vw,1.45rem)}
+
+/* the tooltip that settles over "Nu", pointing up at the coffee */
+#tip{position:absolute;left:50%;top:50%;width:max-content;max-width:94%;padding:11px 16px 12px;translate:-50% -42%;rotate:-1.5deg;pointer-events:none;
+  background:var(--lamp);color:var(--wine);border-radius:18px;font-size:clamp(.94rem,4.2vw,1.1rem);line-height:1.3;text-wrap:balance;box-shadow:0 8px 18px #4a0f2c73;opacity:0;transition:opacity .9s,translate .9s}
+#tip.on{opacity:1;translate:-50% -50%}
+#tip::before{content:"";position:absolute;left:calc(50% - 10px);bottom:calc(100% - 1px);border:10px solid transparent;border-bottom-color:var(--lamp);border-top:0}
 
 /* 3. yes */
 #yes h1{font-size:clamp(1.35rem,min(7.6vw,5vh),2.4rem);line-height:1.12;white-space:pre-line}
@@ -103,17 +114,24 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
 #bubble.on{opacity:1;scale:1}
 #bubble::after{content:"";position:absolute;left:calc(var(--tail,50%) - 9px);top:calc(100% - 1px);border:9px solid transparent;border-top-color:var(--snow);border-bottom:0}
 
-/* her thoughts: little clouds that come out of the girl's head */
-.word{position:fixed;left:0;top:0;z-index:-1;width:max-content;padding:15px 20px;pointer-events:none;text-align:center;text-wrap:balance;line-height:1.25;color:var(--wine);opacity:0;transform-origin:0 0}
-.word svg{position:absolute;left:0;top:0;z-index:-1;overflow:visible;filter:drop-shadow(0 4px 6px #4a0f2c40)}
+/* her stickers */
+.word{position:fixed;left:0;top:0;z-index:-1;width:max-content;padding:10px 17px 11px 31px;pointer-events:none;text-align:center;text-wrap:balance;line-height:1.22;opacity:0;
+  border:4px solid #fff;border-radius:20px;box-shadow:0 1px 0 #4a0f2c33,0 7px 12px #4a0f2c59}
+@media (max-width:699px){.word{padding:7px 12px 8px 25px;border-width:3px}.word svg{width:42px!important;left:-17px!important;top:-18px!important}}
+.word svg{position:absolute;left:-19px;top:-21px;width:50px;overflow:visible}
 
 #mute{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:2;width:48px;height:48px;padding:12px;border-radius:50%;background:var(--plum)}
 #mute svg{display:block;width:100%}
+#mute.waiting{animation:beat 1.6s ease-in-out infinite}
 #mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross{display:none}
 
 /* the celebration: fireworks behind the text, confetti in front */
 .show{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #fireworks{z-index:-1} #confetti{z-index:8}
+
+/* the big heart in the sky never stops beating */
+.pulse{transform-origin:800px 474px;animation:pulse 1.7s ease-in-out infinite}
+@keyframes pulse{0%,55%,100%{transform:scale(1)}16%{transform:scale(1.09)}30%{transform:scale(1.02)}42%{transform:scale(1.06)}}
 
 /* the village after yes */
 .after{opacity:0;transition:opacity 1.8s}
@@ -175,6 +193,7 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
   </defs>
   <path d="M0 0h1600v900H0z" fill="url(#sky)"/>
   <g class="after"><path d="M0 0h1600v900H0z" fill="url(#night)"/><g id="stars" fill="#fff3f4"></g></g>
+  <g class="pulse">
   <use class="sun" href="#h" transform="translate(800 470) scale(4.3)" fill="#ffd9c4" opacity=".28"/>
   <use class="sun" href="#h" transform="translate(800 474) scale(3.5)" fill="#ffe3cf"/>
   <g class="after sun" stroke-linecap="round" fill="none">
@@ -183,6 +202,7 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
     <path d="M724 428q18-24 36 0" stroke="#4a0f2c" stroke-width="8"/>
     <path class="wink" d="M840 428q18-24 36 0" stroke="#4a0f2c" stroke-width="8"/>
     <path d="M764 456q36 14 72 0-4 46-36 46t-36-46z" fill="#4a0f2c"/><path d="M780 489q20-16 40 0-8 13-20 13t-20-13z" fill="#ffbccb"/>
+  </g>
   </g>
   <path d="M0 560 170 420 300 520 450 380 610 560 760 610 900 590 1090 420 1230 530 1390 400 1600 560V900H0z" fill="#d6557c"/>
   <path d="M450 380 510 448 474 440 448 470 420 438 384 440zM1090 420 1146 466 1108 462 1084 494 1062 462 1040 465zM1390 400 1452 446 1410 446 1388 474 1362 440 1338 444zM170 420 216 456 180 456 160 480 128 454z" fill="#ffd9df"/>
@@ -205,7 +225,7 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
     <path d="M-7-62Q0-46 8-54" stroke="#6b1845" stroke-width="8" fill="none" stroke-linecap="round"/>
     <circle cx="-22" cy="-106" r="13" fill="#ffd2b8"/><circle cx="24" cy="-95" r="12" fill="#ffd2b8"/>
     <path d="M-36-106q0-18 14-18t14 18z" fill="#e0325f"/><circle cx="-22" cy="-126" r="5" fill="#fff3f4"/>
-    <path d="M12-97q-1-15 12-15t13 14q1 14 4 24-10 2-13-3l-3-20z" fill="#4a0f2c"/>
+    <path d="M12-97q-1-15 12-15t13 14q1 14 4 24-10 2-13-3l-3-20z" fill="#7d4a2a"/>
     <path d="M-34-92Q-22-85-10-92 4-80 14-83 24-77 36-83" stroke="#ffc766" stroke-width="8" fill="none" stroke-linecap="round"/>
   </g>
 
@@ -218,7 +238,7 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
         <path d="M-42-10Q-42-92-22-94-3-92-4-10z" fill="#6b1845"/><path d="M4-10Q10-82 24-84 38-82 46-10z" fill="#e0325f"/>
         <circle cx="-20" cy="-106" r="13" fill="#ffd2b8"/><circle cx="20" cy="-97" r="12" fill="#ffd2b8"/>
         <path d="M-34-106q0-18 14-18t14 18z" fill="#e0325f"/><circle cx="-20" cy="-126" r="5" fill="#fff3f4"/>
-        <path d="M8-99q-1-15 12-15t13 14q1 14 4 24-9 2-10-4 2-16-7-23-6 6-12 4z" fill="#4a0f2c"/>
+        <path d="M8-99q-1-15 12-15t13 14q1 14 4 24-9 2-10-4 2-16-7-23-6 6-12 4z" fill="#7d4a2a"/>
         <g fill="none" stroke="#4a0f2c" stroke-width="1.800" stroke-linecap="round"><path d="M-25-101q2.500-3 5 0M-16-101q2.500-3 5 0M-20-97q3.500 4 7 0M11-95q2.500-3 5 0M20-95q2.500-3 5 0M13-91q3.500 4 7 0"/></g>
         <g fill="#ff7d9c"><circle cx="-26" cy="-97" r="2.600"/><circle cx="-10" cy="-97" r="2.600"/><circle cx="10" cy="-91" r="2.600"/><circle cx="26" cy="-91" r="2.600"/></g>
         <path d="M-34-92Q-22-85-10-92 4-80 14-83 24-77 36-83" stroke="#ffc766" stroke-width="8" fill="none" stroke-linecap="round"/>
@@ -279,7 +299,7 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
         </svg>
         <span id="aText"></span>
       </button>
-      <button id="b" tabindex="-1"></button>
+      <div class="no"><button id="b" tabindex="-1" aria-disabled="true"></button><div id="tip" role="status"></div></div>
     </div>
   </section>
 
@@ -293,7 +313,7 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
 </main>
 
 <div id="bubble"></div>
-<button id="mute" hidden aria-pressed="false" aria-label="Oprește sunetul">
+<button id="mute" aria-pressed="true" aria-label="Pornește sunetul">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path class="waves" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="cross" d="M16 9.500l5 5m0-5-5 5"/></svg>
 </button>
 <audio id="song" loop preload="auto"></audio>
@@ -317,11 +337,10 @@ if (CONFIG.telegram) {
   $('tell').href = 'https://t.me/' + CONFIG.telegram.replace(/^@/, '') + '?text=' + encodeURIComponent(CONFIG.reply);
 }
 
-/* ---- envelope: this tap is also what lets the browser play sound ---- */
+/* ---- envelope ---- */
 $('open').addEventListener('click', () => {
   if ($('intro').classList.contains('opening')) return;
   $('intro').classList.add('opening');
-  playSong();
   setTimeout(() => {
     $('intro').hidden = true;
     $('ask').hidden = false;
@@ -333,15 +352,21 @@ $('open').addEventListener('click', () => {
 });
 
 /* The song is stored at the very end of this file, so the page shows up before it has finished loading.
-   Phones only allow sound that starts inside a tap: if the song is not here yet, that tap plays a
+   It tries to start by itself on the first page. Most phones refuse sound until the first touch, so in that
+   case the first tap anywhere starts it. If the song is not here yet at that moment, the tap plays a
    moment of silence on the same player, which lets the song start by itself as soon as it arrives. */
 const song = $('song'), mute = $('mute');
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-let songReady = false, wantSong = false;
+let songReady = false, touched = false;
+function showSound() {
+  const off = song.muted || song.paused;
+  mute.setAttribute('aria-pressed', off);
+  mute.setAttribute('aria-label', off ? 'Pornește sunetul' : 'Oprește sunetul');
+  mute.classList.toggle('waiting', song.paused && !document.hidden);
+}
+for (const e of ['play', 'pause', 'volumechange']) song.addEventListener(e, showSound);
 function playSong() {
-  wantSong = true;
-  mute.hidden = false;
-  if (!songReady) song.src = SILENCE;
+  if (!songReady && !song.src) song.src = SILENCE;
   song.play().catch(() => {});
 }
 function loadSong() {
@@ -350,20 +375,21 @@ function loadSong() {
   $('songdata').remove();
   song.src = URL.createObjectURL(new Blob([bytes], {type: 'audio/mpeg'}));
   songReady = true;
-  if (wantSong) song.play().catch(() => {});
+  playSong();
 }
 document.addEventListener('DOMContentLoaded', loadSong);
-/* If the browser still refused, any later tap starts it */
-addEventListener('click', e => {
-  if (wantSong && songReady && song.paused && !mute.contains(e.target)) song.play().catch(() => {});
+for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, ev => {
+  if (mute.contains(ev.target)) return;
+  touched = true;
+  if (song.paused) playSong();
 }, true);
 mute.addEventListener('click', () => {
-  if (song.paused) { song.muted = false; song.play().catch(() => {}); } else song.muted = !song.muted;
-  mute.setAttribute('aria-pressed', song.muted);
-  mute.setAttribute('aria-label', song.muted ? 'Pornește sunetul' : 'Oprește sunetul');
+  touched = true;
+  if (song.paused) { song.muted = false; playSong(); } else song.muted = !song.muted;
 });
+showSound();
 document.addEventListener('visibilitychange', () => {   // no music from a pocket or another tab
-  if (!wantSong) return;
+  if (!touched && song.paused) return;
   document.hidden ? song.pause() : song.play().catch(() => {});
 });
 
@@ -391,70 +417,84 @@ function say(text) {
 addEventListener('resize', placeBubble);
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => say(CONFIG.wordsOpen));
 
-/* ---- her words, floating as thoughts in whatever space is free around the content ---- */
-const allWords = [...CONFIG.words, CONFIG.wordsOpen, CONFIG.wordsAsk, CONFIG.wordsNo, CONFIG.wordsYes].sort(() => Math.random() - .5);
+/* ---- her words, floating as stickers in whatever space is free around the content ---- */
+const allWords = [...CONFIG.words, [CONFIG.wordsOpen, 'wow'], [CONFIG.wordsAsk, 'wink'], [CONFIG.wordsNo, 'meh'], [CONFIG.wordsYes, 'love']]
+  .sort(() => Math.random() - .5);
 const floating = new Set();
+let thinking = true, paint = 0, firstInLine, waitingSince = 0;
 const hits = (p, q, m = 0) => p.left < q.right + m && p.right > q.left - m && p.top < q.bottom + m && p.bottom > q.top - m;
-
-let thinking = true;
-const girl = () => { const m = $('couple').getScreenCTM(); return {x: 26 * m.a + m.e, y: -98 * m.d + m.f}; };
-
-/* A cloud around a w x h box, with thought dots leading back to the girl */
-function cloud(w, h, dx, dy) {
-  const nx = Math.max(2, Math.round(w / 34)), ny = Math.max(1, Math.round(h / 34)), a = (w - 16) / nx, b = (h - 16) / ny;
-  const arc = (r, x, y) => `a${r} ${r} 0 0 1 ${x} ${y}`;
-  const d = 'M8 8' + arc(a * .58, a, 0).repeat(nx) + arc(b * .58, 0, b).repeat(ny) + arc(a * .58, -a, 0).repeat(nx) + arc(b * .58, 0, -b).repeat(ny) + 'z';
-  const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
-  const edge = Math.min(w / 2 / (Math.abs(ux) || .001), h / 2 / (Math.abs(uy) || .001));
-  const dot = (gap, r) => `<circle cx="${w / 2 + ux * (edge + gap)}" cy="${h / 2 + uy * (edge + gap)}" r="${r}"/>`;
-  return `<svg width="${w}" height="${h}" fill="#fff3f4"><path d="${d}"/>${dot(9, 5.5)}${dot(20, 3.2)}</svg>`;
-}
+const PAINTS = [['#e0325f', '#fff'], ['#ffc766', '#4a0f2c'], ['#ffd9df', '#4a0f2c'], ['#6b1845', '#fff'], ['#ff8fa8', '#4a0f2c']];
+const HEART = 'c-4.500-3-3.600-6.400-1.500-6.400 .9 0 1.500.7 1.500 1.500 0-.8.6-1.500 1.500-1.500 2.100 0 3 3.400-1.500 6.400z';
+const line = d => `<path d="${d}" fill="none" stroke="#4a0f2c" stroke-width="1.700" stroke-linecap="round"/>`;
+const dots = '<circle cx="19" cy="25" r="1.700" fill="#4a0f2c"/><circle cx="29" cy="25" r="1.700" fill="#4a0f2c"/>';
+const MOODS = {
+  happy: line('M16.500 25q2.500-3 5 0M26.500 25q2.500-3 5 0M20 30q4 4 8 0'),
+  love:  `<path d="M19 28${HEART}M29 28${HEART}" fill="#e0325f"/>` + line('M20.500 31q3.500 3 7 0'),
+  laugh: line('M16.500 23.500l4 1.700-4 1.700M31.500 23.500l-4 1.700 4 1.700') + '<path d="M19.500 29h9q-.5 5.500-4.500 5.500t-4.500-5.500z" fill="#4a0f2c"/>',
+  wow:   dots + line('M16.500 20.500q2.500-1.500 4.500-.5M27 20q2-1 4.500.5') + '<ellipse cx="24" cy="31.500" rx="2" ry="2.600" fill="#4a0f2c"/>',
+  wink:  '<circle cx="19" cy="25" r="1.700" fill="#4a0f2c"/>' + line('M26.500 25.500q2.500-2.500 5 0M20 30q5 3.500 8-1'),
+  meh:   dots + line('M20.500 31.500q3.500-1.800 7 .3M26.500 20.500l5-1')
+};
+/* her face, cut out like a sticker */
+const face = mood => `<svg viewBox="0 0 48 48" aria-hidden="true">
+  <path d="M8 40Q5 8 24 7T40 40Q36 42 33 38 24 42 15 38 12 42 8 40z" fill="#7d4a2a" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M8 40Q5 8 24 7T40 40Q36 42 33 38 24 42 15 38 12 42 8 40z" fill="#7d4a2a"/>
+  <circle cx="24" cy="26" r="12" fill="#ffd2b8"/><path d="M11.500 25Q12 13 24 13T36.500 25Q30 22 27 16 22 22 11.500 25z" fill="#7d4a2a"/>
+  <circle cx="15.800" cy="29" r="2.300" fill="#ff8fa8"/><circle cx="32.200" cy="29" r="2.300" fill="#ff8fa8"/>${MOODS[mood] || MOODS.happy}</svg>`;
 
 function clearWords(area, ms = 250) {   // no area: clear everything
   for (const f of floating) if (!area || hits(f.box, area, 4)) {
     floating.delete(f);
     f.el.animate([{opacity: getComputedStyle(f.el).opacity}, {opacity: 0}], ms).onfinish = () => f.el.remove();
-    f.drift.pause(); allWords.push(f.text);
+    f.drift.pause(); allWords.push(f.word);
   }
 }
 function addWord() {
   const W = innerWidth, H = innerHeight, small = W < 700;
   if (!thinking || document.hidden || floating.size >= Math.max(4, Math.min(12, W * H / 75000))) return;
-  const from = girl();
   const taken = [...document.querySelectorAll('h1,.envelope,#a,#b,#yes p,#tell,#mute,#couple')]
     .map(e => e.getBoundingClientRect()).filter(q => q.width);
   if (bubble.classList.contains('on')) taken.push(bubble.getBoundingClientRect());
-  for (let n = 0; n < 6; n++) {   // if one phrase does not fit anywhere, try the next
-    const text = allWords.shift();
-    if (!text) return;
-    if (bubble.classList.contains('on') && glue(text) === bubble.textContent) { allWords.push(text); continue; }
-    const el = document.createElement('span');
+  /* Every phrase gets its turn: if the first in line has waited too long for space, the others hold back
+     until it fits. If it still has no room after a few seconds, it goes to the end of the line. */
+  const now = performance.now();
+  if (allWords[0] !== firstInLine) { firstInLine = allWords[0]; waitingSince = now; }
+  if (now - waitingSince > 4500) allWords.push(allWords.shift());
+  const choices = now - waitingSince > 2500 ? 1 : Math.min(4, allWords.length);
+  for (let n = 0; n < choices; n++) {
+    const word = allWords[n];
+    const [text, mood] = word;
+    if (bubble.classList.contains('on') && glue(text) === bubble.textContent) continue;
+    const el = document.createElement('span'), [back, ink] = PAINTS[paint % PAINTS.length];
     el.className = 'word'; el.setAttribute('aria-hidden', 'true'); el.textContent = glue(text);
-    el.style.fontSize = (small ? .92 + Math.random() * .1 : 1.05 + Math.random() * .3) + 'rem';
-    el.style.maxWidth = (small ? [160, 210, 280][n % 3] : 300) + 'px';
+    el.insertAdjacentHTML('beforeend', face(mood));
+    el.style.background = back; el.style.color = ink;
+    el.style.fontSize = (small ? .84 + Math.random() * .06 : 1.05 + Math.random() * .3) + 'rem';
     document.body.append(el);
-    const w = el.offsetWidth, h = el.offsetHeight, rise = small ? 10 : 26;
-    for (let k = 0; k < 70; k++) {
-      const x = 12 + Math.random() * (W - w - 24), y = 12 + Math.random() * (H - h - rise - 24);
-      const box = {left: x - 6, right: x + w + 6, top: y - 4, bottom: y + h + rise + 4};
-      if (taken.some(q => hits(box, q, 6)) || [...floating].some(f => hits(box, f.box, 6))) continue;
-      const dx = from.x - (x + w / 2), dy = from.y - (y + h / 2 + rise / 2);
-      el.insertAdjacentHTML('beforeend', cloud(w, h, dx, dy));
-      const at = (oy, ox) => `translate(${x + (calm ? 0 : ox)}px,${y + (calm ? rise / 2 : oy)}px) scale(1)`;
-      const born = calm ? at(rise, 0) : `translate(${x + w * .3 + dx * .35}px,${y + h * .3 + rise + dy * .35}px) scale(.3)`;
+    for (const width of small ? [148, 215, 122] : [300]) {   // narrow or wide, whichever finds room
+    el.style.maxWidth = width + 'px';
+    const w = el.offsetWidth, h = el.offsetHeight, rise = small ? 6 : 26;
+    const tilt = (Math.random() < .5 ? -1 : 1) * (2 + Math.random() * Math.min(small ? 3 : 6, 500 / w)), sin = Math.abs(Math.sin(tilt / 57.3));
+    const px = h * sin / 2 + 4, py = w * sin / 2 + 4;   // extra room for the tilt; the face sticks out top left
+    for (let k = 0; k < (small ? 500 : 90); k++) {
+      const x = 24 + px + Math.random() * (W - w - 32 - 2 * px), y = 26 + py + Math.random() * (H - h - rise - 34 - 2 * py);
+      const box = {left: x - px - 18, right: x + w + px, top: y - py - 18, bottom: y + h + rise + py};
+      if (box.right > W || box.bottom > H || taken.some(q => hits(box, q, 4)) || [...floating].some(f => hits(box, f.box, 4))) continue;
+      const at = (oy, ox, size = 1, turn = 0) => `translate(${x + (calm ? 0 : ox)}px,${y + (calm ? rise / 2 : oy)}px) rotate(${tilt + (calm ? 0 : turn)}deg) scale(${calm ? 1 : size})`;
       const drift = el.animate([
-        {transform: born, opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)'}, {transform: at(rise, -4), opacity: 1, offset: .13},
-        {transform: at(rise / 2, 4), offset: .5}, {opacity: 1, offset: .88}, {transform: at(0, -4), opacity: 0}],
-        {duration: 7500 + Math.random() * 4000});
-      const f = {el, box, drift, text};
-      floating.add(f);
-      drift.onfinish = () => { el.remove(); floating.delete(f); allWords.push(text); };
+        {transform: at(rise, -3, 1.250, tilt * 2), opacity: 0, easing: 'ease-in'}, {transform: at(rise, -3, .93), opacity: 1, offset: .035},
+        {transform: at(rise, -3), offset: .06}, {transform: at(rise / 2, 3), offset: .5},
+        {opacity: 1, offset: .86}, {transform: at(0, -3), opacity: 0}], {duration: (small ? 5000 : 7500) + Math.random() * 3000});
+      const f = {el, box, drift, word};
+      floating.add(f); paint++; allWords.splice(n, 1);
+      drift.onfinish = () => { el.remove(); floating.delete(f); allWords.push(word); };
       return;
     }
-    el.remove(); allWords.push(text);
+    }
+    el.remove();
   }
 }
-setInterval(addWord, 450);
+setInterval(addWord, 350);
 addEventListener('resize', () => clearWords());
 
 /* ---- stars for the night after yes ---- */
@@ -479,7 +519,7 @@ addEventListener('pointermove', e => {
   heart.style.opacity = 1;
   const was = caught;
   caught = !done && nearB(mouse.x, mouse.y);
-  if (caught && !was) say(CONFIG.wordsNo);
+  if (caught && !was) { say(CONFIG.wordsNo); tryNo(); }
   a.classList.toggle('hot', caught || a.contains(e.target));
 });
 document.documentElement.addEventListener('pointerleave', () => { heart.style.opacity = 0; });
@@ -495,41 +535,59 @@ function follow() {
   requestAnimationFrame(follow);
 }
 
-/* Any click or tap on or around B becomes a tap on A */
+/* B can never be pressed: every tap on or around it is caught and carried over to A, where it waits.
+   Only her own tap on A says yes. */
+let triedNo = false;
+function tryNo() {
+  if (triedNo) return;
+  triedNo = true;
+  setTimeout(() => {
+    if (done) return;
+    $('tip').textContent = CONFIG.noTip;
+    $('tip').classList.add('on');
+    clearWords($('tip').getBoundingClientRect());
+  }, 5000);
+}
 addEventListener('click', e => {
-  if (done || flying || $('ask').hidden || a.contains(e.target)) return;
+  if (done || $('ask').hidden || a.contains(e.target)) return;
   if (e.target !== b && !nearB(e.clientX, e.clientY)) return;
   e.preventDefault();
-  viaNo = true;
-  if (caught) return choose();
+  tryNo();
+  if (flying) return;
+  if (caught || calm) return nudge();
   const r = b.getBoundingClientRect();
   fly({x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2});
 });
 b.addEventListener('focus', () => a.focus());
-a.addEventListener('click', () => { if (!flying) choose(); });
+a.addEventListener('click', choose);
 
+function nudge() {   // A waves: "over here"
+  a.classList.add('hot');
+  if (!calm) a.animate([{rotate: '0deg'}, {rotate: '-2.5deg'}, {rotate: '2.5deg'}, {rotate: '-1.5deg'}, {rotate: '0deg'}], 420);
+  clearTimeout(nudge.timer);
+  nudge.timer = setTimeout(() => { if (!caught) a.classList.remove('hot'); if (!pos && !flying) heart.style.opacity = 0; }, 1400);
+}
 function fly(from) {
-  if (calm) return choose();
   say(CONFIG.wordsNo);
   flying = true;
+  clearTimeout(nudge.timer);
   heart.style.opacity = 1;
-  const to = target(), t0 = performance.now(), ms = 1100;
+  const to = target(), t0 = performance.now(), ms = 900;
   const side = Math.min(120, innerWidth * .28);
   (function step(now) {
+    if (done) { flying = false; if (!pos) heart.style.opacity = 0; return; }
     const p = Math.min(1, Math.max(0, (now - t0) / ms)), q = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
     place({x: from.x + (to.x - from.x) * q - Math.sin(Math.PI * q) * side, y: from.y + (to.y - from.y) * q});
-    if (p > .6) a.classList.add('hot');
     if (p < 1) return requestAnimationFrame(step);
-    flying = false; choose();
+    flying = false; nudge();
   })(t0);
 }
 
 /* Tell me on Telegram. Keeps trying for about 30 seconds if the connection is bad */
-let viaNo = false;   // she went for "Nu" and the page took her to A
 async function notify() {
   for (let i = 0; CONFIG.notify && i < 6; i++) {
     try {
-      const res = await fetch(CONFIG.notify, {method: 'POST', body: JSON.stringify({viaNo}), keepalive: true});
+      const res = await fetch(CONFIG.notify, {method: 'POST', body: JSON.stringify({viaNo: false, triedNo}), keepalive: true});
       if (res.ok) { $('sent').hidden = false; return; }
     } catch {}
     await new Promise(next => setTimeout(next, 2000 * (i + 1)));
@@ -548,7 +606,7 @@ function choose() {
     $('ask').hidden = true; $('yes').hidden = false;
     thinking = false;
     for (const e of document.querySelectorAll('#yes h1,#yes p,#tell')) clearWords(e.getBoundingClientRect());
-    setTimeout(() => clearWords(null, 1400), 1300);      // her thoughts fade while the hearts fly
+    setTimeout(() => clearWords(null, 1400), 1300);      // her stickers fade while the hearts fly
     setTimeout(() => {                                    // then the village changes
       bubble.classList.remove('on');
       document.documentElement.classList.add('loved');
