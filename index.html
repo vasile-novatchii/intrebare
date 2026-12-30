@@ -92,7 +92,7 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
 #a svg{width:92px;flex:none}
 #a.hot{transform:scale(1.05) rotate(-1.2deg);box-shadow:0 6px 0 var(--rose),0 0 0 6px var(--lamp),0 16px 30px #4a0f2c73}
 #a.pressed{transform:translateY(5px);box-shadow:0 1px 0 var(--rose),0 0 0 6px var(--lamp)}
-.no{position:relative;z-index:3;width:100%;max-width:400px;transition:transform .34s cubic-bezier(.2,.9,.3,1.15)}
+.no{position:relative;z-index:3;width:100%;max-width:400px;transition:transform .34s cubic-bezier(.2,.9,.3,1)}
 .no.run{width:148px}   /* it gets small so it has room to run */
 .no.run #b{min-height:52px;border-radius:20px}
 #b{display:block;width:100%;min-height:64px;padding:8px 26px;background:var(--plum);color:var(--snow);border-radius:6px 20px 20px 20px;font-size:clamp(1.15rem,5.2vw,1.45rem)}
@@ -316,7 +316,7 @@ h1{font:400 clamp(2.1rem,min(10.6vw,7.4vh),4.6rem)/1.08 "Kaushan Script",cursive
 </main>
 
 <div id="bubble"></div>
-<button id="mute" aria-pressed="true" aria-label="Pornește sunetul">
+<button id="mute" hidden aria-pressed="true" aria-label="Pornește sunetul">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path class="waves" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="cross" d="M16 9.500l5 5m0-5-5 5"/></svg>
 </button>
 <audio id="song" loop preload="auto"></audio>
@@ -344,6 +344,9 @@ if (CONFIG.telegram) {
 $('open').addEventListener('click', () => {
   if ($('intro').classList.contains('opening')) return;
   $('intro').classList.add('opening');
+  touched = true;
+  mute.hidden = false;
+  playSong();
   setTimeout(() => {
     $('intro').hidden = true;
     $('ask').hidden = false;
@@ -354,10 +357,9 @@ $('open').addEventListener('click', () => {
   }, calm ? 0 : 600);
 });
 
-/* The song is stored at the very end of this file, so the page shows up before it has finished loading.
-   It starts by itself 2 seconds after the page has loaded. Most phones refuse sound until the first touch, so in that
-   case the first tap anywhere starts it. If the song is not here yet at that moment, the tap plays a
-   moment of silence on the same player, which lets the song start by itself as soon as it arrives. */
+/* The song starts when she taps the envelope. It is stored at the very end of this file, so the page shows
+   up before it has finished loading. If it is not here yet at that tap, the tap plays a moment of silence
+   on the same player, which lets the song start by itself as soon as it arrives. */
 const song = $('song'), mute = $('mute');
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 let songReady = false, touched = false;
@@ -379,12 +381,10 @@ function loadSong() {
   song.src = URL.createObjectURL(new Blob([bytes], {type: 'audio/mpeg'}));
   songReady = true;
   if (touched) playSong();
-  setTimeout(() => { if (song.paused) playSong(); }, 2000);   // starts by itself 2 seconds after the page has loaded
 }
 document.addEventListener('DOMContentLoaded', loadSong);
 for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, ev => {
-  if (mute.contains(ev.target)) return;
-  touched = true;
+  if (!touched || mute.contains(ev.target)) return;   // after the envelope: if the browser refused, any later tap retries
   if (song.paused) playSong();
 }, true);
 mute.addEventListener('click', () => {
