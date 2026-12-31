@@ -2,7 +2,7 @@
 
 A playful one-page date invitation in Romanian. It works on phones, tablets and computers, and needs no installation or build step.
 
-**Live page:** https://vasile-novatchii.github.io/dating-chooser/
+**Live page:** https://vasile-novatchii.github.io/intrebare/
 
 ## How it works
 
